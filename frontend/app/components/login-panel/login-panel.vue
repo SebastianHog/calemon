@@ -27,6 +27,8 @@
 </template>
 
 <script setup lang="ts">
+const auth = useAuth();
+
 const username = ref("");
 const password = ref("");
 const login = async () => {
@@ -36,6 +38,8 @@ const login = async () => {
       body: { name: username.value, password: password.value },
       credentials: "include",
     });
+
+    await auth.refresh();
 
     await navigateTo("/");
   } catch (error) {

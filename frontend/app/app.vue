@@ -7,9 +7,8 @@
 
 <script lang="ts" setup>
 const auth = useAuth();
-const isLogged = auth.isLogged;
 
 const showLogin = computed(() => {
-  return isLogged ? "default" : "login";
+  return auth.isLogged.value ? "default" : "login";
 });
 </script>
