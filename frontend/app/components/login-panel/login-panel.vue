@@ -4,13 +4,22 @@
       <div>
         <h1 class="login-panel-title">Login to Calemon</h1>
         <p class="login-panel-sub-title">
-          If you cannot log in, you need to ask for help from your
-          administrator.
+          If you cannot log in, contact your administrator.
         </p>
       </div>
       <div class="login-inputs-wrapper">
-        <input type="text" id="user-name" placeholder="name" />
-        <input type="password" id="password" placeholder="password" />
+        <input
+          type="text"
+          id="username"
+          placeholder="name"
+          v-model="username"
+        />
+        <input
+          type="password"
+          id="password"
+          placeholder="password"
+          v-model="password"
+        />
       </div>
       <button class="login-button">Login</button>
     </form>
@@ -18,10 +27,20 @@
 </template>
 
 <script setup lang="ts">
-const login = () => {
-  const login = "log";
-  console.log("login");
-  return login;
+const username = ref("");
+const password = ref("");
+const login = async () => {
+  try {
+    await $fetch("http://localhost:5102/api/auth/login", {
+      method: "POST",
+      body: { name: username.value, password: password.value },
+      credentials: "include",
+    });
+
+    await navigateTo("/");
+  } catch (error) {
+    console.error("Error logging in: ", error);
+  }
 };
 </script>
 
