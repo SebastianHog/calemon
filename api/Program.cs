@@ -2,6 +2,7 @@ using api.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
@@ -44,6 +45,44 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapPost("/api/auth/login", async (LoginRequest body, AppDbContext db, HttpContext http) =>
+{
+    var user = await db.Users.FirstOrDefaultAsync(u => u.name == body.name);
+
+    if (user is null || hasher.VerifyHashedPassword(user, user.passwordHash, body.password) == PasswordVerificationResult.Failed)
+        return Results.Unauthorized();
+
+    var claims = new List<Claim> { new(ClaimTypes.Name, user.name) };
+    if (user.isAdmin) claims.Add(new Claim(ClaimTypes.Role, "admin"));
+
+    var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies"));
+    await http.SignInAsync(principal);
+    return Results.Ok(new
+    {
+        message = "Logged in."
+    });
+});
+
+app.MapPost("/api/auth/logout", async (HttpContext http) =>
+{
+    await http.SignOutAsync();
+    return Results.Ok(new
+    {
+        message = "Logged out."
+    });
+});
+
+app.MapGet("/api/auth/me", (HttpContext http) =>
+{
+    return Results.Ok(new
+    {
+        name = http.User.Identity?.Name
+    });
+}).RequireAuthorization();
+
+
+// app.MapPost("", async () => { });
+
 var eventsApi = app.MapGroup("/api/calendar/events");
 
 eventsApi.MapGet("/date", async (DateOnly from, DateOnly to, AppDbContext db) =>
@@ -61,6 +100,6 @@ eventsApi.MapPost("/event", async (Event newEvent, AppDbContext db) =>
     return Results.Created($"/api/calendar/events/{newEvent.Id}", newEvent);
 });
 
-
-
 app.Run();
+
+record LoginRequest(string name, string password);
