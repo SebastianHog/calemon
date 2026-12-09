@@ -1,5 +1,10 @@
 <template>
   <main>
-    <h1>calemon</h1>
+    <calendar
+      current-display="year"
+      :display-day="16"
+      :display-month="11"
+      :display-year="2026"
+    />
   </main>
 </template>

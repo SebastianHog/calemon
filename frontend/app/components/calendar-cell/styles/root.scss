@@ -1,0 +1,29 @@
+@use "~/assets/scss/tokens" as *;
+@use "~/assets/scss/mixins" as *;
+
+.cal-cell {
+  &.cell-type-month {
+    background: $color-surface;
+    border-radius: 0.7rem;
+    font-size: $font-size-base;
+    padding: 0.4rem;
+    height: fit-content;
+
+    .days-dot-container {
+      margin-top: 0.5rem;
+      width: 100%;
+      height: auto;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      row-gap: 0.3rem;
+      column-gap: 0.3rem;
+
+      span {
+        background: black;
+        width: 8px;
+        height: 8px;
+        border-radius: 1rem;
+      }
+    }
+  }
+}
